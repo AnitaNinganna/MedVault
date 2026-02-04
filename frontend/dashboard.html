@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault | Patient Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { background-color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .sidebar-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .modal-bg { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+        /* Enhanced nav */
+        .nav-gradient { background: linear-gradient(90deg,#0f172a 0%,#0b5cff 100%); }
+        .nav-btn { background: rgba(255,255,255,0.06); padding:8px; border-radius:10px; }
+        .profile-dropdown{position:absolute;right:18px;top:56px;background:white;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,.12);width:200px;overflow:hidden;display:none}
+        .profile-dropdown a{display:block;padding:10px 12px;color:#0f172a;text-decoration:none}
+        .profile-dropdown a:hover{background:#f1f5f9}
+        .profile-toggle{cursor:pointer;display:flex;align-items:center;gap:10px}
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <nav id="mainNav" class="nav-gradient backdrop-blur-md border-b border-transparent fixed w-full z-30 top-0">
+        <div class="px-4 py-3 lg:px-6 flex items-center justify-between">
+            <span class="flex items-center text-blue-600 font-bold text-2xl tracking-tight">
+                <i class="fa-solid fa-shield-heart mr-2"></i> MediVault
+            </span>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex flex-col items-end">
+                    <div class="profile-toggle" onclick="toggleProfileMenu()" id="profileToggle" role="button" aria-haspopup="true" aria-expanded="false" tabindex="0">
+                        <div style="font-weight:700;color:#fff;text-transform:uppercase" id="navUserName">Loading...</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,.85)" id="liveClock">--</div>
+                    </div>
+                    <span class="text-[10px] text-white font-bold mt-1"><i class="fa-solid fa-circle text-[6px] mr-1 text-green-400"></i> SECURE SESSION</span>
+                </div>
+                <button onclick="toggleSidebar()" class="p-2.5 nav-btn text-white hover:bg-white/10 rounded-xl transition-all" aria-label="Toggle sidebar">
+                    <i class="fa-solid fa-bars-staggered text-xl"></i>
+                </button>
+                <div id="profileDropdown" class="profile-dropdown" aria-hidden="true">
+                    <a href="#" onclick="navigateTo('records.html');return false"><i class="fa-solid fa-folder-open mr-2"></i> My Records</a>
+                    <a href="#" onclick="navigateTo('access.html');return false"><i class="fa-solid fa-share-nodes mr-2"></i> Share Access</a>
+                    <a href="#" onclick="navigateTo('emergency.html');return false" class="text-red-600"><i class="fa-solid fa-triangle-exclamation mr-2"></i> Emergency</a>
+                    <div style="height:1px;background:#f1f5f9;margin:6px 0"></div>
+                    <a href="#" onclick="openManageKeys();return false"><i class="fa-solid fa-key mr-2"></i> Manage Keys</a>
+                    <a href="#" onclick="confirmSignOut();return false" class="text-red-600"><i class="fa-solid fa-power-off mr-2"></i> Sign Out</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- security banner -->
+    <div style="height:56px;background:linear-gradient(90deg,#eef6ff,#f8fbff);border-bottom:1px solid #e6f0ff;position:fixed;top:64px;left:0;right:0;z-index:25;display:flex;align-items:center;justify-content:center">
+        <div style="max-width:920px;width:100%;padding:8px 20px;display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;gap:12px;align-items:center;color:#0b66ff;font-weight:600"><i class="fa-solid fa-lock" style="background:#fff;padding:6px;border-radius:8px;color:#0b66ff"></i> Your records are encrypted & private</div>
+            <div style="font-size:13px;color:#475569">You control who can view your data — manage access anytime.</div>
+        </div>
+    </div>
+
+    <div id="rightSidebar" class="fixed top-0 right-0 z-40 h-screen p-6 sidebar-transition bg-white w-80 shadow-2xl translate-x-full border-l border-gray-100">
+        <div class="flex items-center justify-between mb-8">
+            <h5 class="text-sm font-bold text-gray-400 uppercase tracking-widest">Control Panel</h5>
+            <button onclick="toggleSidebar()" class="h-8 w-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="space-y-6">
+            <div class="p-5 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl text-white shadow-lg shadow-blue-200">
+                <div id="userInitials" class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-xl font-bold mb-3">JD</div>
+                <h3 id="sidebarName" class="font-bold">Jane Doe</h3>
+                <p id="sidebarID" class="text-xs text-blue-100 opacity-80 mt-1">ID: PAT-0001</p>
+            </div>
+            <nav class="space-y-2">
+                <button onclick="navigateTo('records.html')" class="w-full flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-50 transition-all" title="View my records">
+                    <i class="fa-solid fa-folder-open w-8"></i> <span>My Records</span>
+                </button>
+                <button onclick="navigateTo('access.html')" class="w-full flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-50 transition-all" title="Share access with providers">
+                    <i class="fa-solid fa-share-nodes w-8"></i> <span>Share Access</span>
+                </button>
+                <button onclick="navigateTo('emergency.html')" class="w-full flex items-center p-3 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition-all" title="Emergency override">
+                    <i class="fa-solid fa-triangle-exclamation w-8"></i> <span>Emergency</span>
+                </button>
+                <button onclick="alert('Digital Vault Locked. Bio-auth required.')" class="w-full flex items-center p-3 text-gray-600 rounded-xl hover:bg-gray-50 transition-all">
+                    <i class="fa-solid fa-key w-8"></i> <span>Manage Keys</span>
+                </button>
+                <button onclick="logout()" class="w-full flex items-center p-3 text-red-500 font-semibold rounded-xl hover:bg-red-50 transition-all">
+                    <i class="fa-solid fa-power-off w-8"></i> <span>Sign Out</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <main class="pt-24 pb-12 px-4 max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="lg:col-span-2 bg-white rounded-3xl p-8 border border-gray-100 shadow-sm relative overflow-hidden">
+                <div class="relative z-10">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Hello, <span id="welcomeName" class="text-blue-600">Patient</span>!</h2>
+                    <p class="text-gray-500">You have <span class="font-bold text-gray-800">4 active records</span> waiting for review.</p>
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="openAccessModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-100">
+                            Grant New Access
+                        </button>
+                            <button onclick="openEmergency()" class="bg-red-50 hover:bg-red-100 text-red-600 px-6 py-3 rounded-xl font-bold transition-all">
+                                🚨 Emergency Override
+                            </button>
+                    </div>
+                </div>
+                <i class="fa-solid fa-notes-medical absolute -bottom-4 -right-4 text-9xl text-gray-50"></i>
+            </div>
+
+            <div class="bg-gray-900 rounded-3xl p-6 text-white">
+                <h3 class="font-bold text-sm uppercase tracking-widest text-gray-400 mb-4">Live Access Monitor</h3>
+                <div id="activeAccessList" class="space-y-4">
+                    <p id="noAccessPlaceholder" class="text-gray-500 text-xs italic">No external hospitals currently accessing your data.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-800">Recent Medical Activity</h3>
+                <button class="text-blue-600 text-sm font-bold hover:underline">Download Audit Log</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-gray-400 text-[10px] uppercase tracking-widest">
+                        <tr>
+                            <th class="px-6 py-4">Record Type</th>
+                            <th class="px-6 py-4">Hospital</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        <tr class="hover:bg-blue-50/30 transition-colors">
+                            <td class="px-6 py-4 font-bold text-gray-700">MRI Spine Scan</td>
+                            <td class="px-6 py-4 text-gray-500">General Health Care</td>
+                            <td class="px-6 py-4"><span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[10px] font-bold">ENCRYPTED</span></td>
+                            <td class="px-6 py-4 text-gray-400 text-sm">Oct 28, 2025</td>
+                        </tr>
+                        <tr class="hover:bg-blue-50/30 transition-colors">
+                            <td class="px-6 py-4 font-bold text-gray-700">Cardiology Report</td>
+                            <td class="px-6 py-4 text-gray-500">City Heart Center</td>
+                            <td class="px-6 py-4"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-[10px] font-bold">SHARED</span></td>
+                            <td class="px-6 py-4 text-gray-400 text-sm">Oct 15, 2025</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="accessModal" class="fixed inset-0 z-50 modal-bg hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl">
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Grant Provider Access</h3>
+            <p class="text-gray-500 text-sm mb-6">Choose how long the hospital can view your records.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Select Hospital</label>
+                    <select id="hospitalSelect" class="w-full p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 outline-none">
+                        <option>St. Mary's Hospital</option>
+                        <option>Apollo Clinic</option>
+                        <option>City Diagnostics</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Access Duration</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="setDuration(1)" class="dur-btn border border-gray-200 py-2 rounded-lg hover:bg-blue-50 focus:bg-blue-600 focus:text-white transition-all">1 Hour</button>
+                        <button onclick="setDuration(6)" class="dur-btn border border-gray-200 py-2 rounded-lg hover:bg-blue-50 focus:bg-blue-600 focus:text-white transition-all">6 Hours</button>
+                        <button onclick="setDuration(24)" class="dur-btn border border-gray-200 py-2 rounded-lg hover:bg-blue-50 focus:bg-blue-600 focus:text-white transition-all">24 Hours</button>
+                    </div>
+                </div>
+                <div class="pt-4 flex space-x-3">
+                    <button onclick="closeAccessModal()" class="flex-1 py-3 text-gray-500 font-bold">Cancel</button>
+                    <button onclick="confirmAccess()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-200">Confirm Grant</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign out confirmation modal -->
+    <div id="signoutModal" class="fixed inset-0 z-50 modal-bg hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 class="text-lg font-bold">Sign out</h3>
+            <p class="text-sm text-gray-600 mt-2">Are you sure you want to sign out? Your session will be ended locally.</p>
+            <div class="mt-4 flex justify-end gap-3">
+                <button onclick="closeSignOutModal()" class="px-4 py-2 rounded-lg border">Cancel</button>
+                <button onclick="performSignOut()" class="px-4 py-2 rounded-lg bg-red-600 text-white">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedDuration = 1;
+
+        // Toggle Sidebar
+        function toggleSidebar() {
+            document.getElementById('rightSidebar').classList.toggle('translate-x-full');
+        }
+
+        // Modal Controls
+        function openAccessModal() { document.getElementById('accessModal').classList.remove('hidden'); }
+        function closeAccessModal() { document.getElementById('accessModal').classList.add('hidden'); }
+        function setDuration(h) { selectedDuration = h; }
+
+        // Confirm Access Logic (Functional Feature)
+        function confirmAccess() {
+            const hospital = document.getElementById('hospitalSelect').value;
+            const accessList = document.getElementById('activeAccessList');
+            
+            // Remove the "no access" placeholder if it exists
+            if(accessList.innerHTML.includes('No external hospitals')) accessList.innerHTML = '';
+
+            const id = 'access-' + Date.now();
+            const now = Math.floor(Date.now()/1000);
+            const expires = now + selectedDuration*3600;
+            const rec = { id, hospital, expires };
+            // persist per-user live accesses
+            const user = JSON.parse(localStorage.getItem('mv_session_user')||'null');
+            const pid = user ? user.pid : 'guest';
+            const key = 'mv_live_accesses_' + pid;
+            const arr = JSON.parse(localStorage.getItem(key)||'[]');
+            arr.push(rec);
+            localStorage.setItem(key, JSON.stringify(arr));
+            renderActiveAccesses();
+            closeAccessModal();
+            alert(`Access granted to ${hospital} for ${selectedDuration} hours.`);
+        }
+
+        // Session Init
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('mv_session_user'));
+            if (!user) { window.location.href = '../index.html'; return; }
+
+            document.getElementById('navUserName').innerText = user.name;
+            document.getElementById('welcomeName').innerText = user.name;
+            document.getElementById('sidebarName').innerText = user.name;
+            document.getElementById('sidebarID').innerText = `ID: ${user.pid}`;
+            document.getElementById('userInitials').innerText = user.name.split(' ').map(n=>n[0]).join('');
+        });
+
+        function logout() {
+            localStorage.removeItem('mv_session_user');
+            window.location.href = '../index.html';
+        }
+
+        // Real-time access rendering and timers
+        function getLiveAccessKey(pid){ return 'mv_live_accesses_' + pid; }
+
+        function renderActiveAccesses(){
+            const user = JSON.parse(localStorage.getItem('mv_session_user')||'null');
+            if(!user) return;
+            const key = getLiveAccessKey(user.pid);
+            let arr = JSON.parse(localStorage.getItem(key)||'[]');
+            // remove expired
+            const now = Math.floor(Date.now()/1000);
+            arr = arr.filter(a => a.expires > now);
+            localStorage.setItem(key, JSON.stringify(arr));
+
+            const list = document.getElementById('activeAccessList');
+            list.innerHTML = '';
+            if(arr.length === 0){ document.getElementById('noAccessPlaceholder').style.display='block'; document.querySelector('#welcomeName').nextElementSibling.innerHTML = 'You have <span class="font-bold text-gray-800">0 active records</span> waiting for review.'; return; }
+            document.getElementById('noAccessPlaceholder').style.display='none';
+            // update welcome message count
+            document.querySelector('#welcomeName').nextElementSibling.innerHTML = `You have <span class="font-bold text-gray-800">${arr.length} active records</span> waiting for review.`;
+
+            arr.sort((a,b)=>b.expires-a.expires).forEach(a=>{
+                const rem = a.expires - now;
+                const hours = Math.floor(rem/3600); const mins = Math.floor((rem%3600)/60);
+                const div = document.createElement('div');
+                div.id = a.id;
+                div.className = 'bg-white/10 p-4 rounded-2xl border border-white/10 flex justify-between items-center';
+                div.innerHTML = `<div><p class="text-sm font-bold text-white">${a.hospital}</p><p class="text-[10px] text-blue-300">Expires in: <span class="expire-${a.id}">${hours}h ${String(mins).padStart(2,'0')}m</span></p></div><button class="text-red-400 text-xs font-bold">REVOKE</button>`;
+                const btn = div.querySelector('button');
+                btn.addEventListener('click', ()=>{ revokeAccess(a.id); });
+                list.appendChild(div);
+            });
+        }
+
+        function revokeAccess(id){
+            const user = JSON.parse(localStorage.getItem('mv_session_user')||'null');
+            if(!user) return;
+            const key = getLiveAccessKey(user.pid);
+            let arr = JSON.parse(localStorage.getItem(key)||'[]');
+            arr = arr.filter(a=>a.id !== id);
+            localStorage.setItem(key, JSON.stringify(arr));
+            renderActiveAccesses();
+        }
+
+        // tick updates expirations every second and handles storage events (real-time across tabs)
+        setInterval(()=>{
+            const user = JSON.parse(localStorage.getItem('mv_session_user')||'null');
+            if(!user) return;
+            const key = getLiveAccessKey(user.pid);
+            const arr = JSON.parse(localStorage.getItem(key)||'[]');
+            const now = Math.floor(Date.now()/1000);
+            arr.forEach(a=>{
+                const node = document.getElementById(a.id);
+                if(node){
+                    const rem = Math.max(0, a.expires - now);
+                    const hours = Math.floor(rem/3600); const mins = Math.floor((rem%3600)/60); const secs = rem%60;
+                    const span = node.querySelector('.expire-'+a.id);
+                    if(span) span.textContent = `${hours}h ${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s`;
+                }
+            });
+        }, 1000);
+
+        // Listen to storage events so changes in other tabs reflect in real-time
+        window.addEventListener('storage', (e)=>{
+            const user = JSON.parse(localStorage.getItem('mv_session_user')||'null');
+            if(!user) return;
+            if(e.key === getLiveAccessKey(user.pid)) renderActiveAccesses();
+        });
+
+        // Live clock
+        function startClock(){
+            const el = document.getElementById('liveClock');
+            if(!el) return;
+            setInterval(()=>{ const d=new Date(); el.textContent = d.toLocaleString(); }, 1000);
+        }
+
+        // Navigation helper that preserves patient query param
+        function navigateTo(page){
+            const user = JSON.parse(localStorage.getItem('mv_session_user')||'null');
+            const pid = user ? user.pid : null;
+            const q = pid ? ('?patient=' + encodeURIComponent(pid)) : '';
+            window.location.href = page + q;
+        }
+
+        // Backwards-compatible alias
+        function openEmergency(){ navigateTo('emergency.html'); }
+
+        // Profile dropdown and sign-out helpers
+        function toggleProfileMenu(){
+            const dd = document.getElementById('profileDropdown');
+            const toggle = document.getElementById('profileToggle');
+            if(!dd || !toggle) return;
+            const visible = dd.style.display === 'block';
+            dd.style.display = visible ? 'none' : 'block';
+            toggle.setAttribute('aria-expanded', (!visible).toString());
+            dd.setAttribute('aria-hidden', visible ? 'true' : 'false');
+        }
+
+        function closeProfileMenu(){
+            const dd = document.getElementById('profileDropdown');
+            const toggle = document.getElementById('profileToggle');
+            if(!dd) return;
+            dd.style.display = 'none';
+            if(toggle) toggle.setAttribute('aria-expanded','false');
+            dd.setAttribute('aria-hidden','true');
+        }
+
+        function confirmSignOut(){
+            document.getElementById('signoutModal').classList.remove('hidden');
+            closeProfileMenu();
+        }
+
+        function closeSignOutModal(){ document.getElementById('signoutModal').classList.add('hidden'); }
+
+        function performSignOut(){
+            // perform sign out and redirect
+            localStorage.removeItem('mv_session_user');
+            closeSignOutModal();
+            window.location.href = '../index.html';
+        }
+
+        function openManageKeys(){ toggleSidebar(); alert('Manage Keys — demo only (bio-auth placeholder)'); }
+
+        // Close dropdowns/modals on Escape and outside click
+        document.addEventListener('click', function(e){
+            const dd = document.getElementById('profileDropdown');
+            const toggle = document.getElementById('profileToggle');
+            if(!dd || !toggle) return;
+            if(dd.style.display === 'block'){
+                if(!dd.contains(e.target) && !toggle.contains(e.target)) closeProfileMenu();
+            }
+        });
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeProfileMenu(); closeSignOutModal(); } });
+
+        // initialize render on load
+        document.addEventListener('DOMContentLoaded', ()=>{ renderActiveAccesses(); startClock(); });
+    </script>
+</body>
+</html>
+

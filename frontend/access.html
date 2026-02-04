@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault | Manage Access</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-top: 4px solid #3b82f6;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            color: #111827;
+            margin-bottom: 3px;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 10px;
+            color: #3b82f6;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #e5e7eb;
+            transform: translateX(-3px);
+        }
+
+        .patient-info {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-left: 5px solid #3b82f6;
+        }
+
+        .patient-info-icon {
+            width: 60px;
+            height: 60px;
+            background: #eff6ff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #0284c7;
+        }
+
+        .patient-info-content h2 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .patient-info-content p {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+            border-top: 4px solid #3b82f6;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card-header h2 {
+            font-size: 24px;
+            color: #111827;
+            margin: 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #3b82f6;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e5e7eb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .access-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .access-icon {
+            width: 40px;
+            height: 40px;
+            background: #eff6ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0284c7;
+            font-size: 18px;
+        }
+
+        .access-details h4 {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 3px;
+        }
+
+        .access-details p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .record-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: #0369a1;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .countdown {
+            font-weight: 700;
+            color: #3b82f6;
+            font-family: 'Courier New', monospace;
+        }
+
+        .countdown.warning {
+            color: #ea580c;
+        }
+
+        .countdown.critical {
+            color: #dc2626;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #111827;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background-color: #f8fafc;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f9fafb;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            color: #111827;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 350px;
+            z-index: 1001;
+            animation: toastIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 5px solid #22c55e;
+        }
+
+        .toast.error {
+            border-left: 5px solid #dc2626;
+        }
+
+        .toast.info {
+            border-left: 5px solid #3b82f6;
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.remove {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        @keyframes slideOut {
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .security-info {
+            background: #f0fdf4;
+            border-left: 4px solid #22c55e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #15803d;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn-group button {
+                flex: 1;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="header-text">
+                    <h1>MediVault</h1>
+                    <p>Access Management System</p>
+                </div>
+            </div>
+            <a href="dashboard.html" class="back-btn" id="backBtn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </header>
+
+        <!-- Patient Info -->
+        <div class="patient-info">
+            <div class="patient-info-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="patient-info-content">
+                <h2 id="patientName">Patient Information</h2>
+                <p id="patientId">Patient ID: --</p>
+                <p id="accessStatus" style="margin-top: 5px; font-size: 12px; color: #667eea;"></p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="activeCount">0</div>
+                <div class="stat-label">Active Accesses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Total Granted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="expiringCount">0</div>
+                <div class="stat-label">Expiring Soon</div>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-shield-alt" style="margin-right: 12px;"></i>Manage Patient Access</h2>
+                <div class="btn-group">
+                    <button id="grantBtn" class="btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Grant Access
+                    </button>
+                    <button id="refreshBtn" class="btn-secondary">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Active Access Grants</h3>
+                <p>Once you grant access to a healthcare provider, it will appear here.</p>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrapper" id="tableWrapper" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Healthcare Provider</th>
+                            <th>Access Records</th>
+                            <th>Time Remaining</th>
+                            <th>Expires At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accessBody"></tbody>
+                </table>
+            </div>
+
+            <div class="security-info">
+                <i class="fas fa-shield-alt"></i>
+                <strong>Security Notice:</strong> All access grants are logged and audited. You can revoke any access at any time. Healthcare providers can only access the record types you explicitly grant.
+            </div>
+        </div>
+    </div>
+
+    <!-- Grant Access Modal -->
+    <div id="grantModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-lock-open" style="font-size: 24px; color: #3b82f6;"></i>
+                <h2>Grant Data Access</h2>
+            </div>
+
+            <form id="grantForm">
+                <div class="form-group">
+                    <label for="hospitalSelect">
+                        <i class="fas fa-hospital" style="margin-right: 8px;"></i>
+                        Healthcare Organization
+                    </label>
+                    <select id="hospitalSelect" required>
+                        <option value="">Select an organization...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="granteeInput">
+                        <i class="fas fa-user-md" style="margin-right: 8px;"></i>
+                        Provider Name / Department
+                    </label>
+                    <input id="granteeInput" type="text" placeholder="e.g., Dr. Smith or Cardiology Dept" required />
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-file-medical" style="margin-right: 8px;"></i>
+                        Record Types to Share
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="Lab Results" />
+                            <span>Lab Results</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="Radiology Report" />
+                            <span>Radiology Report</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="Visit Notes" />
+                            <span>Visit Notes</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="Prescription" />
+                            <span>Prescription</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="Discharge Summary" />
+                            <span>Discharge Summary</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" value="Vital Signs" />
+                            <span>Vital Signs</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="durationSelect">
+                        <i class="fas fa-clock" style="margin-right: 8px;"></i>
+                        Access Duration
+                    </label>
+                    <select id="durationSelect" required>
+                        <option value="1800">30 minutes</option>
+                        <option value="3600" selected>1 hour</option>
+                        <option value="7200">2 hours</option>
+                        <option value="21600">6 hours</option>
+                        <option value="86400">24 hours</option>
+                        <option value="604800">7 days</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="purposeInput">
+                        <i class="fas fa-comment" style="margin-right: 8px;"></i>
+                        Purpose / Clinical Reason
+                    </label>
+                    <textarea id="purposeInput" style="width: 100%; min-height: 80px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: inherit; resize: vertical;" placeholder="Explain why this access is needed..." required></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancelGrant" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Grant Access</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        class AccessManager {
+            constructor() {
+                this.storageKey = 'mv_accesses';
+                this.auditKey = 'mv_access_audit';
+                this.refreshInterval = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadPatientInfo();
+                this.renderAccessTable();
+                this.startRealTimeUpdates();
+            }
+
+            setupEventListeners() {
+                document.getElementById('grantBtn').addEventListener('click', () => this.openGrantModal());
+                document.getElementById('refreshBtn').addEventListener('click', () => this.renderAccessTable());
+                document.getElementById('cancelGrant').addEventListener('click', () => this.closeGrantModal());
+                document.getElementById('grantForm').addEventListener('submit', (e) => this.handleGrantAccess(e));
+
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+                if (patientId) {
+                    document.getElementById('backBtn').href = `dashboard.html?patient=${encodeURIComponent(patientId)}`;
+                }
+
+                // Close modal on escape
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && document.getElementById('grantModal').classList.contains('active')) {
+                        this.closeGrantModal();
+                    }
+                });
+
+                // Toggle checkbox style on click
+                document.addEventListener('change', (e) => {
+                    if (e.target.type === 'checkbox') {
+                        const parent = e.target.closest('.checkbox-item');
+                        if (parent) {
+                            parent.classList.toggle('selected', e.target.checked);
+                        }
+                    }
+                });
+            }
+
+            loadPatientInfo() {
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+
+                if (patientId) {
+                    try {
+                        const users = JSON.parse(localStorage.getItem('mv_users') || '{}');
+                        const patient = users[patientId];
+                        if (patient) {
+                            document.getElementById('patientName').textContent = patient.name || 'Unknown Patient';
+                            document.getElementById('patientId').textContent = `Patient ID: ${patientId}`;
+                        } else {
+                            document.getElementById('patientId').textContent = `Patient ID: ${patientId}`;
+                        }
+                    } catch (e) {
+                        console.error('Error loading patient info:', e);
+                    }
+                }
+            }
+
+            openGrantModal() {
+                const hospitals = [
+                    'St. Anne General Hospital',
+                    'North City Medical Center',
+                    'Downtown Clinic',
+                    'Lakeside Medical Center',
+                    'Mercy Health Services',
+                    'City Cardiac Institute',
+                    'Metropolitan Hospital'
+                ];
+
+                const select = document.getElementById('hospitalSelect');
+                select.innerHTML = '<option value="">Select an organization...</option>' +
+                    hospitals.map(h => `<option value="${h}">${h}</option>`).join('');
+
+                document.getElementById('grantModal').classList.add('active');
+                document.getElementById('grantForm').reset();
+                document.querySelectorAll('.checkbox-item').forEach(el => el.classList.remove('selected'));
+            }
+
+            closeGrantModal() {
+                document.getElementById('grantModal').classList.remove('active');
+                document.getElementById('grantForm').reset();
+            }
+
+            handleGrantAccess(e) {
+                e.preventDefault();
+
+                const hospital = document.getElementById('hospitalSelect').value;
+                const grantee = document.getElementById('granteeInput').value.trim();
+                const types = Array.from(document.querySelectorAll('#grantForm input[type="checkbox"]:checked'))
+                    .map(i => i.value);
+                const duration = parseInt(document.getElementById('durationSelect').value);
+                const purpose = document.getElementById('purposeInput').value.trim();
+
+                if (!hospital) {
+                    this.showToast('Please select a healthcare organization', 'error');
+                    return;
+                }
+
+                if (!grantee) {
+                    this.showToast('Please enter provider name or department', 'error');
+                    return;
+                }
+
+                if (types.length === 0) {
+                    this.showToast('Please select at least one record type', 'error');
+                    return;
+                }
+
+                if (!purpose) {
+                    this.showToast('Please provide a clinical reason', 'error');
+                    return;
+                }
+
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+
+                const now = Math.floor(Date.now() / 1000);
+                const accessRecord = {
+                    id: 'access-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                    hospital,
+                    grantee,
+                    types,
+                    duration,
+                    createdAt: now,
+                    expires: now + duration,
+                    purpose,
+                    status: 'active',
+                    accessed: false,
+                    accessLog: [],
+                    revoked: false
+                };
+
+                this.saveAccess(accessRecord);
+                this.logAudit('ACCESS_GRANTED', {
+                    accessId: accessRecord.id,
+                    hospital,
+                    grantee,
+                    types,
+                    duration,
+                    purpose,
+                    patientId
+                });
+
+                this.showToast(`Access granted to ${grantee} at ${hospital}`, 'success');
+                this.closeGrantModal();
+                this.renderAccessTable();
+            }
+
+            saveAccess(record) {
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+                const key = this.storageKey + '_' + patientId;
+
+                try {
+                    const accesses = JSON.parse(localStorage.getItem(key) || '[]');
+                    accesses.push(record);
+                    localStorage.setItem(key, JSON.stringify(accesses));
+                } catch (e) {
+                    console.error('Error saving access:', e);
+                }
+            }
+
+            loadAccesses() {
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+                const key = this.storageKey + '_' + patientId;
+
+                try {
+                    return JSON.parse(localStorage.getItem(key) || '[]');
+                } catch (e) {
+                    console.error('Error loading accesses:', e);
+                    return [];
+                }
+            }
+
+            renderAccessTable() {
+                const accesses = this.loadAccesses();
+                const now = Math.floor(Date.now() / 1000);
+
+                // Filter out revoked and expired accesses
+                const activeAccesses = accesses.filter(a => !a.revoked && a.expires > now);
+                const allAccesses = accesses.filter(a => !a.revoked);
+                const expiringCount = activeAccesses.filter(a => (a.expires - now) < 3600).length;
+
+                // Update stats
+                document.getElementById('activeCount').textContent = activeAccesses.length;
+                document.getElementById('totalCount').textContent = allAccesses.length;
+                document.getElementById('expiringCount').textContent = expiringCount;
+
+                if (activeAccesses.length === 0) {
+                    document.getElementById('emptyState').style.display = 'block';
+                    document.getElementById('tableWrapper').style.display = 'none';
+                    document.getElementById('accessStatus').innerHTML = '<i class="fas fa-times-circle"></i> No active access grants';
+                    return;
+                }
+
+                document.getElementById('emptyState').style.display = 'none';
+                document.getElementById('tableWrapper').style.display = 'block';
+                document.getElementById('accessStatus').innerHTML = '<i class="fas fa-check-circle" style="color: #22c55e; margin-right: 5px;"></i> ' + activeAccesses.length + ' active access grant(s)';
+
+                const tbody = document.getElementById('accessBody');
+                tbody.innerHTML = '';
+
+                activeAccesses.sort((a, b) => a.expires - b.expires).forEach(access => {
+                    const remaining = access.expires - now;
+                    const hours = Math.floor(remaining / 3600);
+                    const minutes = Math.floor((remaining % 3600) / 60);
+
+                    let countdownClass = 'countdown';
+                    if (remaining < 600) countdownClass += ' critical';
+                    else if (remaining < 3600) countdownClass += ' warning';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <div class="access-item">
+                                <div class="access-icon">
+                                    <i class="fas fa-hospital-user"></i>
+                                </div>
+                                <div class="access-details">
+                                    <h4>${access.hospital}</h4>
+                                    <p>${access.grantee}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="record-tags">
+                                ${access.types.map(t => `<span class="tag">${t}</span>`).join('')}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="countdown ${hours === 0 ? 'critical' : hours < 2 ? 'warning' : ''}">
+                                ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m
+                            </div>
+                        </td>
+                        <td>${new Date(access.expires * 1000).toLocaleString()}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-danger revoke-btn" data-id="${access.id}" title="Revoke access immediately">
+                                    <i class="fas fa-ban"></i> Revoke
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Add revoke handlers
+                document.querySelectorAll('.revoke-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.revokeAccess(btn.dataset.id));
+                });
+            }
+
+            revokeAccess(accessId) {
+                if (!confirm('Are you sure? This will immediately revoke all access to your health records for this provider.')) {
+                    return;
+                }
+
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+                const key = this.storageKey + '_' + patientId;
+
+                try {
+                    let accesses = JSON.parse(localStorage.getItem(key) || '[]');
+                    const access = accesses.find(a => a.id === accessId);
+
+                    if (access) {
+                        access.revoked = true;
+                        access.revokedAt = Math.floor(Date.now() / 1000);
+                        localStorage.setItem(key, JSON.stringify(accesses));
+
+                        this.logAudit('ACCESS_REVOKED', {
+                            accessId,
+                            hospital: access.hospital,
+                            grantee: access.grantee,
+                            patientId
+                        });
+
+                        this.showToast(`Access revoked for ${access.grantee}`, 'success');
+                        this.renderAccessTable();
+                    }
+                } catch (e) {
+                    console.error('Error revoking access:', e);
+                    this.showToast('Error revoking access', 'error');
+                }
+            }
+
+            logAudit(action, details) {
+                try {
+                    const auditLog = JSON.parse(localStorage.getItem(this.auditKey) || '[]');
+                    auditLog.push({
+                        timestamp: new Date().toISOString(),
+                        action,
+                        details
+                    });
+                    localStorage.setItem(this.auditKey, JSON.stringify(auditLog.slice(-100))); // Keep last 100 entries
+                } catch (e) {
+                    console.error('Error logging audit:', e);
+                }
+            }
+
+            startRealTimeUpdates() {
+                // Update every 5 seconds for real-time countdown
+                this.refreshInterval = setInterval(() => {
+                    const accesses = this.loadAccesses();
+                    const now = Math.floor(Date.now() / 1000);
+                    let hasExpired = false;
+
+                    accesses.forEach(access => {
+                        if (!access.revoked && access.expires <= now) {
+                            access.revoked = true;
+                            access.revokedAt = now;
+                            hasExpired = true;
+                        }
+                    });
+
+                    if (hasExpired) {
+                        const params = new URLSearchParams(location.search);
+                        const patientId = params.get('patient') || 'unknown';
+                        const key = this.storageKey + '_' + patientId;
+                        localStorage.setItem(key, JSON.stringify(accesses));
+                        this.renderAccessTable();
+                        this.showToast('Some access grants have expired', 'info');
+                    } else {
+                        this.updateCountdowns();
+                    }
+                }, 5000);
+            }
+
+            updateCountdowns() {
+                const countdowns = document.querySelectorAll('.countdown');
+                const accesses = this.loadAccesses();
+                const now = Math.floor(Date.now() / 1000);
+
+                countdowns.forEach((el, index) => {
+                    const access = accesses.find(a => !a.revoked && a.expires > now);
+                    if (access) {
+                        const remaining = access.expires - now;
+                        const hours = Math.floor(remaining / 3600);
+                        const minutes = Math.floor((remaining % 3600) / 60);
+                        el.textContent = `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+                    }
+                });
+            }
+
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                `;
+
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.classList.add('remove');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+            destroy() {
+                if (this.refreshInterval) {
+                    clearInterval(this.refreshInterval);
+                }
+            }
+        }
+
+        // Initialize when DOM is ready
+        let accessManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            accessManager = new AccessManager();
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (accessManager) {
+                accessManager.destroy();
+            }
+        });
+    </script>
+</body>
+</html>

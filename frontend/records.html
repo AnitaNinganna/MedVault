@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MediVault — Records Timeline</title>
+  <style>
+    :root{--bg:#f7fbff;--card:#fff;--accent:#0b66ff}
+    body{font-family:Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#0f172a;padding:20px;padding-top:76px}
+    .container{max-width:920px;margin:0 auto}
+    a.back{color:var(--accent);display:inline-block;margin-bottom:12px}
+    h1{margin:6px 0 12px;color:var(--accent)}
+    .timeline{display:flex;flex-direction:column;gap:12px}
+    .record{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 8px 20px rgba(16,24,40,.06);display:flex;justify-content:space-between;align-items:center}
+    .rec-left{display:flex;flex-direction:column;gap:6px}
+    .meta{color:#334155;font-size:13px}
+    .badge{background:#eef7ff;color:#0b66ff;padding:6px 8px;border-radius:8px;font-weight:600;font-size:13px}
+    .status{font-size:13px;color:#334155}
+    .status .no{color:#ef4444;margin-right:10px}
+    .status .ok{color:#10b981}
+  </style>
+</head>
+<body>
+  <nav class="nav-sky" style="position:fixed;top:0;left:0;right:0;height:64px;background:linear-gradient(180deg,#e6f7ff 0%,#dff3ff 100%);border-bottom:1px solid rgba(11,102,255,0.06);display:flex;align-items:center;z-index:40">
+    <div style="max-width:920px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 20px">
+      <div style="display:flex;align-items:center;gap:12px;font-weight:700;color:#0b66ff">MediVault</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onclick="navigateTo('dashboard.html')" style="background:#fff;padding:8px 12px;border-radius:10px;border:1px solid rgba(11,102,255,0.08);cursor:pointer">Dashboard</button>
+        <button onclick="navigateTo('access.html')" style="background:#fff;padding:8px 12px;border-radius:10px;border:1px solid rgba(11,102,255,0.08);cursor:pointer">Share Access</button>
+        <button onclick="navigateTo('emergency.html')" style="background:#fff;padding:8px 12px;border-radius:10px;border:1px solid rgba(11,102,255,0.08);cursor:pointer;color:#b91c1c">🚨 Emergency</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div id="navPatient" style="font-size:13px;color:#0f172a;font-weight:600">Patient</div>
+        <div id="navClock" style="font-size:12px;color:#475569"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Medical Records Timeline</h1>
+
+    <div class="timeline" id="timeline">
+      <!-- records will be injected here -->
+    </div>
+  </div>
+
+  <script>
+    (function(){
+        // Generate deterministic placeholder records from patient id so the UI reflects the identifier
+        function hashStr(s){
+          let h = 2166136261 >>> 0;
+          for(let i=0;i<s.length;i++){
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h,16777619) >>> 0;
+          }
+          return h >>> 0;
+        }
+
+        function seededRand(seed){
+          let state = seed >>> 0;
+          return function(){ state = (state * 1664525 + 1013904223) >>> 0; return state / 0x100000000; };
+        }
+
+        const params = new URLSearchParams(location.search);
+        const pid = params.get('patient') || 'guest';
+        const seed = hashStr(pid + '::records');
+        const rnd = seededRand(seed);
+
+        const hospitals = ['St. Anne General','North City Hospital','Downtown Clinic','Lakeside Medical','Mercy Health'];
+        const types = ['Lab Results','Radiology Report','Visit Notes','Prescription','Discharge Summary'];
+
+        const count = 2 + Math.floor(rnd()*4); // 2-5 records
+        const timeline = document.getElementById('timeline');
+
+        // record requests storage helpers
+        const reqKey = 'mv_record_requests_' + pid;
+        function loadRequests(){ try{return JSON.parse(localStorage.getItem(reqKey)||'[]')}catch(e){return []} }
+        function saveRequests(arr){ localStorage.setItem(reqKey, JSON.stringify(arr)); }
+
+        for(let i=0;i<count;i++){
+          const rseed = Math.floor(rnd()*100000);
+          const date = new Date(); date.setMonth(date.getMonth() - (i*3 + Math.floor(rseed%3)));
+          const dateStr = date.toISOString().slice(0,10);
+          const hospital = hospitals[Math.floor(rseed % hospitals.length)];
+          const type = types[Math.floor((rseed/3) % types.length)];
+          const id = `${pid}::${dateStr}::${hospital}::${type}`;
+          const requests = loadRequests();
+          const already = requests.find(r=>r.id===id);
+
+          const el = document.createElement('div'); el.className='record';
+          el.innerHTML = `
+            <div class="rec-left">
+              <div style="display:flex;gap:12px;align-items:center;"><div style="font-weight:700">${dateStr}</div><div class="meta">${hospital}</div></div>
+              <div class="meta">Type: <strong>${type}</strong></div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge">🔒 Encrypted</div>
+              <div class="status" style="margin-top:8px">
+                <span class="no">❌ No files</span>
+                <span class="no">❌ No downloads</span>
+                <span class="no">❌ No raw formats</span>
+              </div>
+              <div style="margin-top:10px">
+                <button class="request" data-id="${id}" ${already? 'disabled' : ''}>${already? 'Requested' : 'Request record'}</button>
+              </div>
+            </div>
+          `;
+          timeline.appendChild(el);
+        }
+
+        // attach handlers for request buttons
+        function refreshRequestButtons(){
+          const btns = document.querySelectorAll('.request');
+          const requests = loadRequests();
+          btns.forEach(b=>{
+            const id = b.dataset.id;
+            const found = requests.find(r=>r.id===id);
+            b.disabled = !!found;
+            b.textContent = found ? 'Requested' : 'Request record';
+            b.title = found ? 'You have already requested this record' : 'Request access to this record (demo)';
+            b.onclick = function(){ openRequestModal(id); };
+          });
+        }
+
+        // Request modal
+        const modalHtml = document.createElement('div'); modalHtml.id='reqModal'; modalHtml.style.display='none';
+        modalHtml.innerHTML = `
+          <div style="position:fixed;inset:0;background:rgba(2,6,23,.45);display:flex;align-items:center;justify-content:center;z-index:60">
+            <div style="background:#fff;padding:18px;border-radius:12px;max-width:520px;width:100%">
+              <h3 id="reqTitle">Request record</h3>
+              <div id="reqBody" style="margin-top:8px;color:#475569"></div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+                <button id="reqCancel" style="background:#fff;border:1px solid #e6e6e6;padding:8px 12px;border-radius:8px">Cancel</button>
+                <button id="reqConfirm" style="background:#0b66ff;color:#fff;padding:8px 12px;border-radius:8px">Confirm Request</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modalHtml);
+
+        let pendingReqId = null;
+        function openRequestModal(id){
+          pendingReqId = id;
+          const parts = id.split('::');
+          document.getElementById('reqTitle').textContent = 'Request access — ' + parts[2];
+          document.getElementById('reqBody').innerHTML = `<div><strong>Date:</strong> ${parts[1]}</div><div style="margin-top:6px"><strong>Hospital:</strong> ${parts[2]}</div><div style="margin-top:6px"><strong>Type:</strong> ${parts[3]}</div><p style="margin-top:8px;color:#6b7280">This demo will store a request locally. In a real system this would send a secure access request to the patient or their portal.</p>`;
+          modalHtml.style.display='block';
+          document.getElementById('reqCancel').onclick = closeReqModal;
+          document.getElementById('reqConfirm').onclick = confirmReq;
+        }
+        function closeReqModal(){ modalHtml.style.display='none'; pendingReqId=null; }
+        function confirmReq(){
+          if(!pendingReqId) return;
+          const requests = loadRequests();
+          requests.push({ id: pendingReqId, ts: Date.now(), status: 'pending' });
+          saveRequests(requests);
+          // best-effort sync to backend
+          try{
+            fetch('/api/requests', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ patient: pid, id: pendingReqId }) }).then(r=>{ /* ignore response for demo */ }).catch(()=>{/* ignore */});
+          }catch(e){}
+          closeReqModal(); refreshRequestButtons(); renderRequestsList(); showToast('Record request saved (demo)');
+        }
+
+        // requests list area
+        const reqList = document.createElement('div'); reqList.id='reqList'; reqList.style.marginTop='18px'; document.querySelector('.container').appendChild(reqList);
+        function renderRequestsList(){ const arr = loadRequests(); if(arr.length===0){ reqList.innerHTML = '<div style="color:#475569">No requests submitted.</div>'; return; } reqList.innerHTML = '<h3 style="margin:6px 0 8px;color:#0b66ff">Your Requests</h3>' + arr.map(r=>{ const parts=r.id.split('::'); return `<div style="background:#fff;padding:10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:700">${parts[1]}</div><div style="color:#475569;font-size:13px">${parts[2]} • ${parts[3]}</div></div><div style="text-align:right"><div style="font-size:13px;color:#6b7280">${r.status}</div><div style="margin-top:8px"><button class=\"cancelReq\" data-id=\"${r.id}\" style=\"background:#fff;border:1px solid #e6e6e6;padding:6px 8px;border-radius:8px;cursor:pointer\">Cancel</button></div></div></div>`; }).join('');
+          // wire cancel buttons
+          Array.from(document.querySelectorAll('.cancelReq')).forEach(b=>{ b.onclick = function(){ if(!confirm('Cancel this request?')) return; const id=this.dataset.id; const arr = loadRequests().filter(x=>x.id!==id); saveRequests(arr); // best-effort backend delete
+            try{ fetch('/api/requests/'+encodeURIComponent(id), { method:'DELETE' }).catch(()=>{}); }catch(e){}
+            refreshRequestButtons(); renderRequestsList(); showToast('Request cancelled'); }; }); }
+
+        // small toast
+        function showToast(msg, timeout=2600){ const t=document.createElement('div'); t.textContent=msg; Object.assign(t.style,{position:'fixed',right:'18px',bottom:'18px',background:'#0b66ff',color:'#fff',padding:'10px 14px',borderRadius:'10px',boxShadow:'0 8px 30px rgba(2,6,23,.12)'}); document.body.appendChild(t); setTimeout(()=>{ t.style.opacity=0; setTimeout(()=>t.remove(),300); }, timeout); }
+
+        // initial setup
+        refreshRequestButtons(); renderRequestsList();
+
+      // preserve patient param on back link and populate navbar patient name
+      if(pid){
+        const backEl = document.getElementById('back'); if(backEl) backEl.href = 'dashboard.html?patient=' + encodeURIComponent(pid);
+        try{ const users = JSON.parse(localStorage.getItem('mv_users')||'{}'); if(users[pid]) document.getElementById('navPatient').textContent = users[pid].name + ' • ' + pid; else document.getElementById('navPatient').textContent = pid; }catch(e){ document.getElementById('navPatient').textContent = pid; }
+      }
+      // navigation helper
+      window.navigateTo = function(page){ const q = pid ? ('?patient='+encodeURIComponent(pid)) : ''; window.location.href = page + q; };
+      // live clock
+      (function(){ const el=document.getElementById('navClock'); if(!el) return; setInterval(()=>el.textContent=new Date().toLocaleString(),1000); })();
+      // user tip: disabled request buttons have a title explaining demo mode
+    })();
+  </script>
+</body>
+</html>

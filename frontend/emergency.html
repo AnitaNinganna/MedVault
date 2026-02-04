@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault | Emergency Access</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            color: #111827;
+            margin-bottom: 3px;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 10px;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #e5e7eb;
+            transform: translateX(-3px);
+        }
+
+        .patient-info {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .patient-info-icon {
+            width: 60px;
+            height: 60px;
+            background: #f0f9ff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #0284c7;
+        }
+
+        .patient-info-content h2 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .patient-info-content p {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .card.alert {
+            border-left-color: #dc2626;
+            background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+        }
+
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 15px;
+        }
+
+        .card h2 i {
+            font-size: 24px;
+            color: #667eea;
+        }
+
+        .card.alert h2 i {
+            color: #dc2626;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background-color: #f9fafb;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #667eea;
+            flex: 1;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        .status-box {
+            display: none;
+            background: linear-gradient(135deg, #dcfce7 0%, #c7f0d8 100%);
+            border: 2px solid #22c55e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .status-box.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-text h3 {
+            color: #15803d;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .status-text p {
+            color: #166534;
+            font-size: 13px;
+        }
+
+        .countdown-timer {
+            text-align: right;
+        }
+
+        .countdown-timer .time {
+            font-size: 24px;
+            font-weight: 700;
+            color: #dc2626;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 10px;
+        }
+
+        .countdown-timer .label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+
+        .warning-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            color: #111827;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 350px;
+            z-index: 1000;
+            animation: toastIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 5px solid #22c55e;
+        }
+
+        .toast.error {
+            border-left: 5px solid #dc2626;
+        }
+
+        .toast.info {
+            border-left: 5px solid #667eea;
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toastOut {
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .toast.remove {
+            animation: toastOut 0.3s ease forwards;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .feature-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #22c55e;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .divider {
+            height: 2px;
+            background: #e5e7eb;
+            margin: 20px 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="header-text">
+                    <h1>MediVault</h1>
+                    <p>Emergency Access System</p>
+                </div>
+            </div>
+            <a href="dashboard.html" class="back-btn" id="backBtn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </header>
+
+        <!-- Patient Info -->
+        <div class="patient-info">
+            <div class="patient-info-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="patient-info-content">
+                <h2 id="patientName">Patient Information</h2>
+                <p id="patientId">Patient ID: --</p>
+                <p id="patientStatus" style="margin-top: 5px; font-size: 12px; color: #667eea;"></p>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Emergency Access Card -->
+            <div class="card alert">
+                <h2>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Emergency Access Activation
+                </h2>
+                <p class="description">
+                    Activate emergency access to retrieve critical patient records without normal consent delays. Use only in life-threatening situations.
+                </p>
+
+                <div class="warning-badge">
+                    <i class="fas fa-lock-open"></i>
+                    Authorized Personnel Only
+                </div>
+
+                <div class="form-group">
+                    <label for="duration">
+                        <i class="fas fa-clock"></i>
+                        Access Duration
+                    </label>
+                    <select id="duration">
+                        <option value="1800">30 minutes</option>
+                        <option value="3600" selected>1 hour</option>
+                        <option value="7200">2 hours</option>
+                        <option value="21600">6 hours</option>
+                        <option value="86400">24 hours</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reason">
+                        <i class="fas fa-comment"></i>
+                        Reason for Access
+                    </label>
+                    <textarea id="reason" style="resize: vertical; min-height: 80px;" placeholder="Briefly explain why emergency access is needed..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" id="activateBtn" class="btn-primary">
+                        <i class="fas fa-bolt"></i>
+                        Activate Emergency Access
+                    </button>
+                </div>
+
+                <!-- Active Status -->
+                <div id="statusBox" class="status-box">
+                    <div class="status-content">
+                        <div class="status-text">
+                            <h3><i class="fas fa-check-circle"></i> Emergency Access Active</h3>
+                            <p>Access expires automatically when timer reaches zero</p>
+                        </div>
+                        <div class="countdown-timer">
+                            <div class="time" id="countdown">00:00:00</div>
+                            <div class="label">Time Remaining</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button type="button" id="deactivateBtn" class="btn-danger">
+                            <i class="fas fa-times-circle"></i>
+                            Deactivate Immediately
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
+                    <strong>Note:</strong> All emergency access attempts are logged and audited. Healthcare administrators can review access history at any time.
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="card">
+                <h2>
+                    <i class="fas fa-shield-alt"></i>
+                    Safety & Compliance
+                </h2>
+                <p class="description">
+                    Emergency access is a critical feature designed to save lives while maintaining privacy standards.
+                </p>
+
+                <ul class="feature-list">
+                    <li>Automatic access revocation after duration expires</li>
+                    <li>Complete audit trail of all access attempts</li>
+                    <li>Comprehensive activity logging</li>
+                    <li>Requires authorized medical personnel only</li>
+                    <li>HIPAA compliant encryption</li>
+                    <li>Real-time monitoring and alerts</li>
+                    <li>Emergency contact notifications</li>
+                    <li>Multi-factor verification</li>
+                </ul>
+
+                <div class="divider"></div>
+
+                <h3 style="font-size: 16px; color: #111827; margin-bottom: 10px;">
+                    <i class="fas fa-tasks" style="margin-right: 8px;"></i>
+                    Before Activating:
+                </h3>
+                <ul class="feature-list" style="margin-top: 0;">
+                    <li>Verify the patient identity carefully</li>
+                    <li>Confirm authorization from supervisor</li>
+                    <li>Document the medical emergency reason</li>
+                    <li>Notify patient if possible</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                <i class="fas fa-copyright"></i>
+                2024 MediVault. Emergency Access System. All rights reserved.
+            </p>
+            <p style="margin-top: 8px;">
+                For support: <a href="tel:+1-800-911-5000" style="color: #667eea; text-decoration: none;">+1-800-911-5000</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        class EmergencyAccessManager {
+            constructor() {
+                this.emergencyKey = 'mv_emergency_access';
+                this.countdownInterval = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadPatientInfo();
+                this.checkExistingEmergency();
+                this.updateCountdown();
+            }
+
+            setupEventListeners() {
+                document.getElementById('activateBtn').addEventListener('click', () => this.activateEmergency());
+                document.getElementById('deactivateBtn').addEventListener('click', () => this.deactivateEmergency());
+
+                // Update back button if patient info exists
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+                if (patientId) {
+                    document.getElementById('backBtn').href = `dashboard.html?patient=${encodeURIComponent(patientId)}`;
+                }
+            }
+
+            loadPatientInfo() {
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+
+                if (patientId) {
+                    try {
+                        const users = JSON.parse(localStorage.getItem('mv_users') || '{}');
+                        const patient = users[patientId];
+
+                        if (patient) {
+                            document.getElementById('patientName').textContent = patient.name || 'Unknown Patient';
+                            document.getElementById('patientId').textContent = `Patient ID: ${patientId}`;
+                        } else {
+                            document.getElementById('patientId').textContent = `Patient ID: ${patientId}`;
+                        }
+                    } catch (e) {
+                        console.error('Error loading patient info:', e);
+                    }
+                }
+            }
+
+            async activateEmergency() {
+                const duration = parseInt(document.getElementById('duration').value);
+                const reason = document.getElementById('reason').value.trim();
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+
+                if (!reason) {
+                    showToast('Please provide a reason for emergency access', 'error');
+                    return;
+                }
+
+                const durationHours = duration / 3600;
+                const message = `Activate emergency access for Patient ${patientId} for ${durationHours} hour(s)?`;
+
+                if (!confirm(message)) {
+                    return;
+                }
+
+                try {
+                    // Call backend API
+                    const result = await api.activateEmergency(patientId, duration, reason);
+                    
+                    // Store locally as well
+                    const expiresAt = Math.floor(Date.now() / 1000) + duration;
+                    const emergencyData = {
+                        activated: Math.floor(Date.now() / 1000),
+                        expires: expiresAt,
+                        duration: duration,
+                        patientId: patientId,
+                        reason: reason,
+                        activatedBy: 'Current User',
+                        status: 'active'
+                    };
+                    localStorage.setItem(this.emergencyKey, JSON.stringify(emergencyData));
+                    
+                    showToast(`Emergency access activated for ${durationHours} hour(s)`, 'success');
+                    document.getElementById('activateBtn').disabled = true;
+                    document.getElementById('reason').disabled = true;
+                    document.getElementById('duration').disabled = true;
+                    
+                    this.checkExistingEmergency();
+                } catch (error) {
+                    showToast('Error activating emergency access: ' + error.message, 'error');
+                }
+            }
+
+            async deactivateEmergency() {
+                if (!confirm('Deactivate emergency access immediately?')) {
+                    return;
+                }
+
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+
+                try {
+                    // Call backend API
+                    await api.deactivateEmergency(patientId);
+                    
+                    // Remove local storage
+                    localStorage.removeItem(this.emergencyKey);
+                    showToast('Emergency access deactivated', 'success');
+                    document.getElementById('statusBox').classList.remove('active');
+                    document.getElementById('activateBtn').disabled = false;
+                    document.getElementById('reason').disabled = false;
+                    document.getElementById('duration').disabled = false;
+                    document.getElementById('reason').value = '';
+
+                    if (this.countdownInterval) {
+                        clearInterval(this.countdownInterval);
+                    }
+                } catch (error) {
+                    showToast('Error deactivating emergency access: ' + error.message, 'error');
+                }
+            }
+
+            async checkExistingEmergency() {
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+
+                try {
+                    // Check backend
+                    const data = await api.checkEmergency(patientId);
+
+                    if (data && data.expires > Math.floor(Date.now() / 1000)) {
+                        document.getElementById('statusBox').classList.add('active');
+                        document.getElementById('activateBtn').disabled = true;
+                        document.getElementById('reason').disabled = true;
+                        document.getElementById('duration').disabled = true;
+                        document.getElementById('patientStatus').innerHTML = `<i class="fas fa-check-circle" style="color: #22c55e; margin-right: 5px;"></i>Emergency access is currently active`;
+                        
+                        this.startCountdown(data.expires);
+                    } else {
+                        document.getElementById('statusBox').classList.remove('active');
+                        document.getElementById('activateBtn').disabled = false;
+                        document.getElementById('reason').disabled = false;
+                        document.getElementById('duration').disabled = false;
+                        document.getElementById('patientStatus').innerHTML = `<i class="fas fa-times-circle" style="color: #6b7280; margin-right: 5px;"></i>No active emergency access`;
+                    }
+                } catch (error) {
+                    // Fall back to local storage
+                    try {
+                        const data = JSON.parse(localStorage.getItem(this.emergencyKey) || 'null');
+
+                        if (data && data.expires > Math.floor(Date.now() / 1000)) {
+                            document.getElementById('statusBox').classList.add('active');
+                            document.getElementById('activateBtn').disabled = true;
+                            document.getElementById('reason').disabled = true;
+                            document.getElementById('duration').disabled = true;
+                            document.getElementById('patientStatus').innerHTML = `<i class="fas fa-check-circle" style="color: #22c55e; margin-right: 5px;"></i>Emergency access is currently active`;
+                            
+                            this.startCountdown(data.expires);
+                        } else {
+                            document.getElementById('statusBox').classList.remove('active');
+                            document.getElementById('activateBtn').disabled = false;
+                            document.getElementById('reason').disabled = false;
+                            document.getElementById('duration').disabled = false;
+                            document.getElementById('patientStatus').innerHTML = `<i class="fas fa-times-circle" style="color: #6b7280; margin-right: 5px;"></i>No active emergency access`;
+                        }
+                    } catch (e) {
+                        console.error('Error checking emergency status:', e);
+                    }
+                }
+            }
+
+            startCountdown(expiresAt) {
+                if (this.countdownInterval) {
+                    clearInterval(this.countdownInterval);
+                }
+
+                this.updateCountdown();
+                this.countdownInterval = setInterval(() => this.updateCountdown(), 1000);
+            }
+
+            updateCountdown() {
+                try {
+                    const data = JSON.parse(localStorage.getItem(this.emergencyKey) || 'null');
+
+                    if (!data) {
+                        clearInterval(this.countdownInterval);
+                        return;
+                    }
+
+                    const now = Math.floor(Date.now() / 1000);
+                    const remaining = data.expires - now;
+
+                    if (remaining <= 0) {
+                        this.deactivateEmergency();
+                        showToast('Emergency access has expired', 'info');
+                        return;
+                    }
+
+                    const hours = Math.floor(remaining / 3600);
+                    const minutes = Math.floor((remaining % 3600) / 60);
+                    const seconds = remaining % 60;
+
+                    document.getElementById('countdown').textContent = 
+                        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } catch (e) {
+                    console.error('Error updating countdown:', e);
+                }
+            }
+
+            destroy() {
+                if (this.countdownInterval) {
+                    clearInterval(this.countdownInterval);
+                }
+            }
+        }
+
+        // Initialize when DOM is ready
+        let emergencyManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            emergencyManager = new EmergencyAccessManager();
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (emergencyManager) {
+                emergencyManager.destroy();
+            }
+        });
+    </script>
+        class EmergencyAccessManager {
+            constructor() {
+                this.emergencyKey = 'mv_emergency_access';
+                this.countdownInterval = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadPatientInfo();
+                this.checkExistingEmergency();
+                this.updateCountdown();
+            }
+
+            setupEventListeners() {
+                document.getElementById('activateBtn').addEventListener('click', () => this.activateEmergency());
+                document.getElementById('deactivateBtn').addEventListener('click', () => this.deactivateEmergency());
+
+                // Update back button if patient info exists
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+                if (patientId) {
+                    document.getElementById('backBtn').href = `dashboard.html?patient=${encodeURIComponent(patientId)}`;
+                }
+            }
+
+            loadPatientInfo() {
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient');
+
+                if (patientId) {
+                    try {
+                        const users = JSON.parse(localStorage.getItem('mv_users') || '{}');
+                        const patient = users[patientId];
+
+                        if (patient) {
+                            document.getElementById('patientName').textContent = patient.name || 'Unknown Patient';
+                            document.getElementById('patientId').textContent = `Patient ID: ${patientId}`;
+                        } else {
+                            document.getElementById('patientId').textContent = `Patient ID: ${patientId}`;
+                        }
+                    } catch (e) {
+                        console.error('Error loading patient info:', e);
+                    }
+                } else {
+                    document.getElementById('patientName').textContent = 'Select a Patient';
+                    document.getElementById('patientId').textContent = 'Patient ID: Not selected';
+                }
+            }
+
+            activateEmergency() {
+                const duration = parseInt(document.getElementById('duration').value);
+                const reason = document.getElementById('reason').value.trim();
+                const params = new URLSearchParams(location.search);
+                const patientId = params.get('patient') || 'unknown';
+
+                if (!reason) {
+                    this.showToast('Please provide a reason for emergency access', 'error');
+                    return;
+                }
+
+                const durationHours = duration / 3600;
+                const message = `Activate emergency access for Patient ${patientId} for ${durationHours} hour(s)?`;
+
+                if (!confirm(message)) {
+                    return;
+                }
+
+                const expiresAt = Math.floor(Date.now() / 1000) + duration;
+                const emergencyData = {
+                    activated: Math.floor(Date.now() / 1000),
+                    expires: expiresAt,
+                    duration: duration,
+                    patientId: patientId,
+                    reason: reason,
+                    activatedBy: 'Current User',
+                    status: 'active'
+                };
+
+                localStorage.setItem(this.emergencyKey, JSON.stringify(emergencyData));
+                
+                this.showToast(`Emergency access activated for ${durationHours} hour(s)`, 'success');
+                document.getElementById('activateBtn').disabled = true;
+                document.getElementById('reason').disabled = true;
+                document.getElementById('duration').disabled = true;
+                
+                this.checkExistingEmergency();
+            }
+
+            deactivateEmergency() {
+                if (!confirm('Deactivate emergency access immediately?')) {
+                    return;
+                }
+
+                localStorage.removeItem(this.emergencyKey);
+                this.showToast('Emergency access deactivated', 'info');
+                document.getElementById('statusBox').classList.remove('active');
+                document.getElementById('activateBtn').disabled = false;
+                document.getElementById('reason').disabled = false;
+                document.getElementById('duration').disabled = false;
+                document.getElementById('reason').value = '';
+
+                if (this.countdownInterval) {
+                    clearInterval(this.countdownInterval);
+                }
+            }
+
+            checkExistingEmergency() {
+                try {
+                    const data = JSON.parse(localStorage.getItem(this.emergencyKey) || 'null');
+
+                    if (data && data.expires > Math.floor(Date.now() / 1000)) {
+                        document.getElementById('statusBox').classList.add('active');
+                        document.getElementById('activateBtn').disabled = true;
+                        document.getElementById('reason').disabled = true;
+                        document.getElementById('duration').disabled = true;
+                        document.getElementById('patientStatus').innerHTML = `<i class="fas fa-check-circle" style="color: #22c55e; margin-right: 5px;"></i>Emergency access is currently active`;
+                        
+                        this.startCountdown(data.expires);
+                    } else {
+                        document.getElementById('statusBox').classList.remove('active');
+                        document.getElementById('activateBtn').disabled = false;
+                        document.getElementById('reason').disabled = false;
+                        document.getElementById('duration').disabled = false;
+                        document.getElementById('patientStatus').innerHTML = `<i class="fas fa-times-circle" style="color: #6b7280; margin-right: 5px;"></i>No active emergency access`;
+                    }
+                } catch (e) {
+                    console.error('Error checking emergency status:', e);
+                }
+            }
+
+            startCountdown(expiresAt) {
+                if (this.countdownInterval) {
+                    clearInterval(this.countdownInterval);
+                }
+
+                this.updateCountdown();
+                this.countdownInterval = setInterval(() => this.updateCountdown(), 1000);
+            }
+
+            updateCountdown() {
+                try {
+                    const data = JSON.parse(localStorage.getItem(this.emergencyKey) || 'null');
+
+                    if (!data) {
+                        clearInterval(this.countdownInterval);
+                        return;
+                    }
+
+                    const now = Math.floor(Date.now() / 1000);
+                    const remaining = data.expires - now;
+
+                    if (remaining <= 0) {
+                        this.deactivateEmergency();
+                        this.showToast('Emergency access has expired', 'info');
+                        return;
+                    }
+
+                    const hours = Math.floor(remaining / 3600);
+                    const minutes = Math.floor((remaining % 3600) / 60);
+                    const seconds = remaining % 60;
+
+                    document.getElementById('countdown').textContent = 
+                        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } catch (e) {
+                    console.error('Error updating countdown:', e);
+                }
+            }
+
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                `;
+
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.classList.add('remove');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new EmergencyAccessManager();
+        });
+    </script>
+</body>
+</html>
